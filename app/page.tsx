@@ -224,6 +224,26 @@ export default function BreakoutGame() {
     window.addEventListener("keydown", keydown, { passive: false });
     window.addEventListener("keyup", keyup);
 
+    // Mobile Touch Support
+    const handleTouch = (e: TouchEvent) => {
+      e.preventDefault();
+      if (e.touches.length > 0) {
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        
+        // Calculate relative position (0 to 1)
+        const relativeX = (touch.clientX - rect.left) / rect.width;
+        // Translate to internal canvas coordinate (800 width)
+        const newPaddleX = relativeX * canvas.width - (paddle.width / 2);
+        
+        // Clamp values
+        paddle.x = Math.max(0, Math.min(canvas.width - paddle.width, newPaddleX));
+      }
+    };
+
+    canvas.addEventListener("touchstart", handleTouch, { passive: false });
+    canvas.addEventListener("touchmove", handleTouch, { passive: false });
+
     const playHitSound = (freq = 440, type: OscillatorType = "sine") => {
       try {
         const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -540,6 +560,8 @@ export default function BreakoutGame() {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener("keydown", keydown);
       window.removeEventListener("keyup", keyup);
+      canvas.removeEventListener("touchstart", handleTouch);
+      canvas.removeEventListener("touchmove", handleTouch);
     };
   }, [gameState]);
 
@@ -618,7 +640,7 @@ export default function BreakoutGame() {
             ref={canvasRef} 
             width={800} 
             height={600} 
-            className="block bg-black/40 w-full"
+            className="block bg-black/40 w-full touch-none"
             style={{ maxWidth: '1000px', maxHeight: '66vh', aspectRatio: '4/3', objectFit: 'contain' }}
           />
 
